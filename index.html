@@ -84,13 +84,15 @@
 
                 <!-- Giảng dạy (Có menu con xổ xuống) -->
                 <div>
-                    <button onclick="toggleSubmenu('submenu-giangday', 'chevron-giangday')" class="nav-link w-full flex items-center justify-between px-5 py-3.5 hover:bg-sidebarHover transition text-slate-200" data-target="giang-day">
-                        <span class="flex items-center space-x-3">
+                    <div class="nav-link w-full flex items-center justify-between hover:bg-sidebarHover transition text-slate-200" data-target="giang-day">
+                        <a href="https://tnklinh2026.github.io/giangday/" onclick="closeSidebarOnMobile()" class="flex-1 flex items-center space-x-3 pl-5 pr-2 py-3.5 text-slate-200 hover:text-white">
                             <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
                             <span>Giảng dạy</span>
-                        </span>
-                        <i id="chevron-giangday" class="fa-solid fa-caret-down text-xs transition-transform duration-200"></i>
-                    </button>
+                        </a>
+                        <button onclick="toggleSubmenu('submenu-giangday', 'chevron-giangday')" class="px-4 py-3.5 text-slate-200 hover:text-white focus:outline-none" title="Mở/Đóng danh sách môn">
+                            <i id="chevron-giangday" class="fa-solid fa-caret-down text-xs transition-transform duration-200"></i>
+                        </button>
+                    </div>
                     <div id="submenu-giangday" class="bg-topbar/40 divide-y divide-white/5 text-sm">
                         <a href="https://tnklinh2026.github.io/giangday/tinhoc10/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 10</a>
                         <a href="https://tnklinh2026.github.io/giangday/tinhoc11/" onclick="closeSidebarOnMobile()" class="block pl-12 pr-4 py-2.5 text-slate-200 hover:bg-sidebarHover hover:text-white transition">Tin học 11</a>
@@ -155,7 +157,7 @@
                     <!-- Các thẻ trang con chính -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <!-- Thẻ Công Tác Giảng Dạy (Nổi bật Trọng Tâm) -->
-                        <a href="https://tnklinh2026.github.io/giangday/tinhoc10/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex flex-col gap-3">
+                        <a href="https://tnklinh2026.github.io/giangday/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-sm hover:shadow-md transition flex flex-col gap-3">
                             <!-- Ruy-băng TRỌNG TÂM -->
                             <div class="bg-amber-400 text-[#1e0b36] text-[10px] font-bold uppercase tracking-wider px-8 py-1 rotate-45 absolute top-5 -right-7 shadow-sm">
                                 TRỌNG TÂM
