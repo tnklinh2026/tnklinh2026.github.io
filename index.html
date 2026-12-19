@@ -571,7 +571,50 @@
             }, 3000);
         }
 
+        /**
+         * Chuyển đổi tên thư mục tiếng Việt có dấu sang không dấu, chữ thường, viết liền
+         * Ví dụ:
+         *  - "Giới thiệu"           -> "gioithieu"
+         *  - "Tin học 10"           -> "tinhoc10"
+         *  - "Trung cấp - Cao đẳng" -> "trungcap-caodang"
+         */
+        function toSlugPath(vietnameseText) {
+            return vietnameseText
+                .toLowerCase()
+                .normalize('NFD')                     // Tách dấu khỏi chữ cái
+                .replace(/[\u0300-\u036f]/g, '')      // Xóa toàn bộ dấu thanh/mũ
+                .replace(/đ/g, 'd')                   // Chuyển 'đ' thành 'd'
+                .replace(/\s*-\s*/g, '-')             // Giữ lại dấu gạch nối '-' giữa các cụm từ
+                .replace(/\s+/g, '')                  // Xóa khoảng trắng còn lại
+                .replace(/[^a-z0-9-]/g, '');          // Loại bỏ ký tự đặc biệt nếu có
+        }
+
+        /**
+         * Tự động quét text tiếng Việt trên các menu và gán đường dẫn không dấu tương ứng
+         */
+        function autoMapVietnameseMenuLinks() {
+            const baseUrl = 'https://tnklinh2026.github.io/';
+            const parentFolder = toSlugPath('Giảng dạy'); // -> "giangday"
+
+            // Quét các mục menu chính trên sidebar
+            document.querySelectorAll('#sidebar nav > a.nav-link').forEach(link => {
+                const text = link.textContent.trim();
+                if (toSlugPath(text) === 'trangchu') {
+                    link.href = baseUrl;
+                } else {
+                    link.href = `${baseUrl}${toSlugPath(text)}/`;
+                }
+            });
+
+            // Quét các mục menu con trong "Giảng dạy"
+            document.querySelectorAll('#submenu-giangday a').forEach(link => {
+                const text = link.textContent.trim();
+                link.href = `${baseUrl}${parentFolder}/${toSlugPath(text)}/`;
+            });
+        }
+
         window.onload = function() {
+            autoMapVietnameseMenuLinks();
             renderLessons();
         };
     </script>
