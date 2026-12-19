@@ -29,7 +29,7 @@
             <div class="bg-gradient-to-r from-[#180b29] via-[#2b104a] to-[#3b1566] border border-amber-400/25 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2.5 flex-wrap mb-1">
-                        <a href="https://nguyenminhtri1986.github.io/" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-300 hover:text-amber-200 border border-amber-400/30 font-bold text-xs px-3 py-1.5 rounded-lg transition" title="Quay về trang chủ">
+                        <a href="https://tnklinh2026.github.io/" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-300 hover:text-amber-200 border border-amber-400/30 font-bold text-xs px-3 py-1.5 rounded-lg transition" title="Quay về trang chủ">
                             <i class="fa-solid fa-house"></i> Trang chủ
                         </a>
                         <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Thư viện học liệu bộ môn</span>
@@ -95,15 +95,15 @@
     <script src="left.js"></script>
     <script src="footer.js"></script>
     <!-- Dự phòng danh sách cục bộ nếu mở offline (file://) -->
-    <script src="tinhoc10/danhsach.js" onerror="window.__NO_LOCAL_MANIFEST = true"></script>
+    <script src="danhsach.js" onerror="window.__NO_LOCAL_MANIFEST = true"></script>
 
     <script>
-        // Cấu hình kho GitHub chứa thư mục tinhoc10
+        // Cấu hình kho GitHub chứa thư mục giangday/tinhoc10
         const GITHUB_CONFIG = {
-            owner: "nguyenminhtri1986",
-            repo: "nguyenminhtri1986.github.io",
+            owner: "tnklinh2026",
+            repo: "tnklinh2026.github.io",
             branch: "main",
-            folder: "tinhoc10"
+            folder: "giangday/tinhoc10"
         };
 
         let REF_FILES = [];
@@ -224,11 +224,11 @@
                     const folder = parts.join("/");
                     const encodedRelPath = relPath.split("/").map(encodeURIComponent).join("/");
 
-                    // Hỗ trợ chạy cả khi trang này nằm ngoài (tinhoc10.html) hoặc bên trong (tinhoc10/index.html)
+                    // Hỗ trợ chạy cả khi trang này nằm ngoài (tinhoc10.html) hoặc bên trong (giangday/tinhoc10/index.html)
                     const isInsideFolder = window.location.pathname.includes(`/${GITHUB_CONFIG.folder}/`);
                     const localRelativeUrl = isInsideFolder
                         ? `./${encodedRelPath}`
-                        : `./${GITHUB_CONFIG.folder}/${encodedRelPath}`;
+                        : `/${GITHUB_CONFIG.folder}/${encodedRelPath}`;
 
                     const url = isLocalFileProtocol
                         ? `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.folder}/${encodedRelPath}`
@@ -267,7 +267,7 @@
                     const folder = parts.join("/");
                     const encodedSubPath = [folder, name].filter(Boolean).join("/").split("/").map(encodeURIComponent).join("/");
                     const isInsideFolder = window.location.pathname.includes(`/${base}/`);
-                    const defaultUrl = isInsideFolder ? `./${encodedSubPath}` : `./${base}/${encodedSubPath}`;
+                    const defaultUrl = isInsideFolder ? `./${encodedSubPath}` : `/${base}/${encodedSubPath}`;
 
                     const url = (typeof entry === "object" && entry?.url)
                         ? entry.url
