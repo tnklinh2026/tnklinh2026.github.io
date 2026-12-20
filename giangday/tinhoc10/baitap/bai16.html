@@ -327,6 +327,27 @@
     <!-- Toast Notification -->
     <div id="toast-box" class="fixed bottom-4 right-4 left-4 sm:left-auto max-w-md z-[60] hidden items-center space-x-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium text-white transition-all"></div>
 
+    <!-- Màn hình chờ tải Pyodide (Chỉ cho phép thao tác khi Python đã sẵn sàng) -->
+    <div id="pyodide-loading-overlay" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[70] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center space-y-4">
+            <div id="pyodide-loading-icon" class="w-12 h-12 mx-auto rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                <svg class="animate-spin w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h3 id="pyodide-loading-title" class="text-base font-bold text-slate-800">Đang khởi tạo môi trường Python...</h3>
+                <p id="pyodide-loading-desc" class="text-xs text-slate-500 leading-relaxed">
+                    Vui lòng chờ trong giây lát. Giao diện làm bài sẽ tự động mở khóa ngay khi Python đã sẵn sàng.
+                </p>
+            </div>
+            <button id="pyodide-retry-btn" onclick="window.location.reload()" class="hidden w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+                Tải lại trang
+            </button>
+        </div>
+    </div>
+
     <!-- Modal Thống Kê Báo Cáo Kết Quả Thực Hành -->
     <div id="stats-modal" class="fixed inset-0 bg-slate-900/55 hidden items-center justify-center z-50 p-3 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[90vh] overflow-hidden my-auto border border-slate-200">
@@ -589,8 +610,19 @@
             lineNumbers: true,
             indentUnit: 4,
             autoCloseBrackets: true,
-            matchBrackets: true
+            matchBrackets: true,
+            readOnly: true
         });
+
+        // Khóa tạm các nút thao tác khi Python chưa sẵn sàng
+        function setWorkspaceEnabled(enabled) {
+            editor.setOption("readOnly", !enabled);
+            ['run-btn', 'grade-btn', 'submit-btn', 'reset-btn', 'copy-btn', 'download-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !enabled;
+            });
+        }
+        setWorkspaceEnabled(false);
 
         editor.on("change", () => {
             userCodes[currentQuestion] = editor.getValue();
@@ -598,15 +630,34 @@
 
         // Tải môi trường Python (Pyodide)
         async function initPyodide() {
+            const overlay = document.getElementById('pyodide-loading-overlay');
             try {
                 pyodide = await loadPyodide();
                 const badge = document.getElementById('status-badge');
                 badge.className = "flex items-center text-[11px] font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full border border-green-200 shrink-0";
                 badge.innerText = "Python đã sẵn sàng";
+
+                // Mở khóa giao diện làm bài và ẩn màn hình chờ
+                setWorkspaceEnabled(true);
+                if (overlay) overlay.classList.add('hidden');
+                editor.refresh();
             } catch (err) {
                 const badge = document.getElementById('status-badge');
                 badge.className = "flex items-center text-[11px] font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full border border-red-200 shrink-0";
                 badge.innerText = "Lỗi tải Python";
+
+                // Hiển thị thông báo lỗi và nút tải lại trên màn hình chờ
+                const icon = document.getElementById('pyodide-loading-icon');
+                const title = document.getElementById('pyodide-loading-title');
+                const desc = document.getElementById('pyodide-loading-desc');
+                const retryBtn = document.getElementById('pyodide-retry-btn');
+                if (icon) {
+                    icon.className = "w-12 h-12 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center";
+                    icon.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>`;
+                }
+                if (title) title.innerText = "Không thể tải môi trường Python";
+                if (desc) desc.innerText = "Vui lòng kiểm tra kết nối mạng và nhấn nút bên dưới để tải lại trang.";
+                if (retryBtn) retryBtn.classList.remove('hidden');
             }
         }
         initPyodide();
