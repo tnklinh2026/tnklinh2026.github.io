@@ -714,15 +714,27 @@
             }
             body.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Đang tải dữ liệu thống kê từ Google Sheet...</div>`;
             try {
-                const res = await fetch(STATS_API_URL + '?action=stats&t=' + Date.now());
-                const data = await res.json();
+                const res = await fetch(STATS_API_URL + '?action=stats&t=' + Date.now(), {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseErr) {
+                    throw new Error('Phản hồi không phải JSON. Hãy kiểm tra quyền truy cập "Bất kỳ ai (Anyone)" và chọn "Phiên bản mới" khi triển khai Code.gs.');
+                }
                 statsCache = data;
                 if (data.sheetUrl) {
                     document.getElementById('stats-sheet-link').href = data.sheetUrl;
                 }
                 renderStats(data);
             } catch (err) {
-                body.innerHTML = `<div class="text-center py-10 text-red-600 text-sm">Không thể tải dữ liệu thống kê. Hãy đảm bảo <strong>Code.gs</strong> đã triển khai hàm <code>doGet()</code> ở phiên bản mới nhất.</div>`;
+                body.innerHTML = `<div class="text-center py-10 px-4 text-red-600 text-sm space-y-2">
+                    <div class="font-semibold">Không thể tải dữ liệu thống kê.</div>
+                    <div class="text-xs text-slate-600">${err.message || 'Hãy đảm bảo Code.gs đã triển khai hàm doGet() ở phiên bản mới nhất với quyền "Bất kỳ ai (Anyone)".'}</div>
+                </div>`;
             }
         }
 
