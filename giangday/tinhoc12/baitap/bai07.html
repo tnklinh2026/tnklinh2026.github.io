@@ -358,7 +358,7 @@
                 title: "Câu 2: Các phần tử HTML không lồng nhau",
                 tag: "Thông hiểu",
                 description: `<p class="mb-2 text-[13px] text-gray-700">Thẻ rỗng như <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code> không có thẻ đóng.</p><div class="bg-blue-50 border border-blue-100 p-2.5 rounded-lg text-xs text-blue-800 mb-3"><strong>💡 Yêu cầu:</strong><ul class="list-decimal pl-5 mt-1.5 space-y-1"><li>Tiêu đề <code>&lt;h2&gt;Quê hương&lt;/h2&gt;</code>.</li><li>Đường kẻ <code>&lt;hr&gt;</code>.</li><li>Đoạn <code>&lt;p&gt;</code> có <code>&lt;br&gt;</code> ngắt dòng.</li></ul></div>`,
-                initialCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Thẻ không lồng</title></head>\n<body>\n    <h2>Quê hương</h2>\n    <hr>\n    <p></p>\n</body>\n</html>`,
+                initialCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Thẻ không lồng</title></head>\n<body>\n    <!-- Bước 1: Tạo tiêu đề <h2>Quê hương</h2> -->\n    \n    <!-- Bước 2: Chèn đường kẻ ngang <hr> -->\n    \n    <!-- Bước 3: Tạo đoạn văn <p> có chứa thẻ ngắt dòng <br> -->\n    \n</body>\n</html>`,
                 sampleCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Thẻ không lồng</title></head>\n<body>\n    <h2>Quê hương</h2>\n    <hr>\n    <p>Quê hương là chùm khế ngọt<br>Cho con trèo hái mỗi ngày<br>Tác giả: Đỗ Trung Quân</p>\n</body>\n</html>`,
                 criteria: [
                     { title: 'Có thẻ <code class="text-blue-600">&lt;h2&gt;</code>', hint: 'Tạo <h2>Quê hương</h2>.', validate: (doc) => doc.querySelector('h2') ? { pass: true } : { pass: false, error: 'Thiếu thẻ h2.' } },
@@ -372,7 +372,7 @@
                 title: "Câu 3: Vận dụng tạo khối nội dung (Lồng thẻ)",
                 tag: "Vận dụng",
                 description: `<p class="mb-2 text-[13px] text-gray-700">Dùng <code>&lt;div&gt;</code> gom nhóm các thẻ con.</p><div class="bg-blue-50 border border-blue-100 p-2.5 rounded-lg text-xs text-blue-800 mb-3"><strong>💡 Yêu cầu:</strong><ul class="list-decimal pl-5 mt-1.5 space-y-1"><li>Khối <code>&lt;div&gt;</code> trong <code>&lt;body&gt;</code>.</li><li>Chứa <code>&lt;h3&gt;Sở thích của em&lt;/h3&gt;</code> và <code>&lt;hr&gt;</code>.</li><li>Có <code>&lt;p&gt;</code> lồng <code>&lt;em&gt;</code>.</li></ul></div>`,
-                initialCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Vận dụng lồng thẻ</title></head>\n<body>\n    <div></div>\n</body>\n</html>`,
+                initialCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Vận dụng lồng thẻ</title></head>\n<body>\n    <!-- Bước 1: Mở thẻ <div> để gom nhóm nội dung -->\n    \n        <!-- Bước 2: Tạo <h3>Sở thích của em</h3> và thẻ <hr> -->\n        \n        <!-- Bước 3: Tạo đoạn văn <p> có chứa chữ in nghiêng <em> -->\n        \n    <!-- Đóng thẻ </div> -->\n</body>\n</html>`,
                 sampleCode: `<!DOCTYPE html>\n<html>\n<head><meta charset="utf-8"><title>Vận dụng lồng thẻ</title></head>\n<body>\n    <div>\n        <h3>Sở thích của em</h3>\n        <hr>\n        <p>Em rất thích học <em>Lập trình Web</em> vào cuối tuần.</p>\n    </div>\n</body>\n</html>`,
                 criteria: [
                     { title: 'Có thẻ <code class="text-blue-600">&lt;div&gt;</code>', hint: 'Tạo <div>...</div>.', validate: (doc) => doc.querySelector('div') ? { pass: true } : { pass: false, error: 'Thiếu div.' } },
@@ -458,7 +458,15 @@
         }
         function toggleHint(i) { document.getElementById(`hint-${i}`).classList.toggle('active'); }
         function submitCode() {
-            const code = editor.value, lesson = allLessons[currentIndex], doc = new DOMParser().parseFromString(code, 'text/html');
+            const code = editor.value, lesson = allLessons[currentIndex];
+            if (isCodeUnchanged(code, lesson.initialCode)) {
+                scoreDisplay.innerText = `0/${lesson.criteria.length}`;
+                scoreDisplay.className = 'score-circle shadow-inner !w-16 !h-16 !text-xl';
+                feedbackMsg.innerHTML = '<span class="text-amber-600"><i class="fa-solid fa-circle-info"></i> Em chưa làm bài! Hãy gõ mã HTML trước khi chấm.</span>';
+                showToast('Em chưa làm bài! Hãy viết mã HTML trước khi chấm điểm.', 'error');
+                return;
+            }
+            const doc = new DOMParser().parseFromString(code, 'text/html');
             let passedCount = 0;
             lesson.criteria.forEach((crit, i) => {
                 const res = crit.validate(doc, code), li = document.getElementById(`crit-${i}`);
